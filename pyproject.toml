@@ -19,6 +19,10 @@ classifiers = [
   "Topic :: Software Development :: Build Tools",
 ]
 
+[project.urls]
+Homepage = "https://github.com/akshmeh/NodeRunner"
+Issues = "https://github.com/akshmeh/NodeRunner/issues"
+
 [project.scripts]
 node-runner = "node_runner.cli:main"
 

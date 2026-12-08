@@ -4,7 +4,7 @@
 
 **Run any Node.js project with the right Node version. Failed `npm install`? It diagnoses and fixes it for you.**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/akshmeh/node-runner/ci.yml?branch=main&label=CI)](https://github.com/akshmeh/node-runner/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/akshmeh/NodeRunner/ci.yml?branch=main&label=CI)](https://github.com/akshmeh/NodeRunner/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.8%2B-blue)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
@@ -30,8 +30,8 @@ Node Runner automates that loop: **detect → download → install → diagnose 
 
 ```bash
 # 1. Install
-pipx install git+https://github.com/akshmeh/node-runner.git
-# (or: pip install git+https://github.com/akshmeh/node-runner.git)
+pipx install git+https://github.com/akshmeh/NodeRunner.git
+# (or: pip install git+https://github.com/akshmeh/NodeRunner.git)
 
 # 2. Run it inside any Node project
 cd my-project
@@ -167,8 +167,8 @@ docs/make_demo.py                script that generates the demo GIF (needs Pillo
 Issues and pull requests are welcome. Good places to start are the items under [Roadmap](#roadmap) and any issue labelled `good first issue`.
 
 ```bash
-git clone https://github.com/akshmeh/node-runner.git
-cd node-runner
+git clone https://github.com/akshmeh/NodeRunner.git
+cd NodeRunner
 pip install -e . pytest
 pytest
 ```

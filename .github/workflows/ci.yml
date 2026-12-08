@@ -4,14 +4,17 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:        # adds a manual "Run workflow" button
+  workflow_dispatch:
 
 permissions:
-  contents: read            # least-privilege token
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true  # cancel older runs when you push again
+  cancel-in-progress: true
+
+env:
+  GIT_DEFAULT_HASH: sha256   # only because this repo uses SHA-256 object IDs
 
 jobs:
   test:
@@ -22,7 +25,7 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.10", "3.12"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}

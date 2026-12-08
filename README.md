@@ -151,12 +151,34 @@ cp -r skills/node-runner ~/.claude/skills/
 
 Claude can then set up a Node project with the right version on request, using the non-interactive flags (`--yes --install-only`, `--run <script>`).
 
+## Use with other AI coding assistants
+
+The repo includes instruction files so AI coding assistants know how to run Node Runner on a project (non-interactively) and how to work on this repository. `AGENTS.md` is the single source of truth; the other files are thin adapters that point to it.
+
+| Assistant | File it reads |
+| --- | --- |
+| Codex, Aider, Windsurf, Zed and other tools that support the `AGENTS.md` convention | [`AGENTS.md`](AGENTS.md) |
+| Cursor | `AGENTS.md` and [`.cursor/rules/node-runner.mdc`](.cursor/rules/node-runner.mdc) |
+| GitHub Copilot | [`.github/copilot-instructions.md`](.github/copilot-instructions.md) (also supports `AGENTS.md`) |
+| Gemini CLI | [`GEMINI.md`](GEMINI.md), which imports `AGENTS.md` |
+| Claude Code | [`CLAUDE.md`](CLAUDE.md), which imports `AGENTS.md`, plus the [skill](skills/node-runner) |
+
+Try it: open the repo (or any Node project with this repo's files available) in your assistant and ask *"Set up this project with Node Runner and run the dev server."*
+
+Notes:
+- These files are guidance, not enforcement; an assistant may ignore them. Which file each tool reads can change between versions, so check your tool's documentation if it does not pick them up.
+- Edit `AGENTS.md` only. A test (`tests/test_repo_consistency.py`) checks that the adapters still point to it and that the skill's bundled script matches the CLI.
+
 ## Project layout
 
 ```
 src/node_runner/cli.py           main program
 tests/test_node_runner.py        unit tests (semver, platform, fix engine)
 skills/node-runner/              Claude skill (SKILL.md + bundled script)
+AGENTS.md                        instructions for AI coding assistants (source of truth)
+CLAUDE.md  GEMINI.md             adapters that import AGENTS.md
+.github/copilot-instructions.md  GitHub Copilot adapter
+.cursor/rules/node-runner.mdc    Cursor adapter
 docs/demo.gif                    demo animation (original artwork)
 docs/make_demo.py                script that generates the demo GIF (needs Pillow)
 .github/workflows/ci.yml         tests on Linux, macOS and Windows

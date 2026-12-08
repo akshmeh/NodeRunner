@@ -1,0 +1,14 @@
+---
+description: Use when setting up, installing or running a Node.js project with the right Node version, when npm install fails, or when editing the Node Runner source code
+alwaysApply: false
+---
+
+Follow `AGENTS.md` in the repository root (section A to use Node Runner on a
+project, section B to change this repo).
+
+Quick reference:
+- Non-interactive only: `node-runner <path> --yes --install-only` or
+  `node-runner <path> --yes --run <script>`.
+- Ask the user before disabling SSL, switching registry or using `--ignore-scripts`.
+- Keep `skills/node-runner/scripts/node_runner.py` identical to
+  `src/node_runner/cli.py`; run `pytest -q`.

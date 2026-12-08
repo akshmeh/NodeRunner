@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install build and test tools
+        run: python -m pip install --upgrade pip build pytest
+
+      - name: Run test suite
+        run: pytest
+
+      - name: Build sdist and wheel
+        run: python -m build
+
+      - name: Package Claude skill archive
+        run: |
+          python -c "import shutil; shutil.make_archive('dist/node-runner-skill-${{ github.ref_name }}', 'zip', 'skills', 'node-runner')"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Node Runner ${{ github.ref_name }}
+          generate_release_notes: true
+          body: |
+            Run any Node.js project with the right Node version—and automatically diagnose and fix failing `npm install` runs.
+
+            ### Highlights
+            - **Automatic Node Version Resolution:** Built-in semver range engine parses `engines.node` in `package.json`, downloads the matching official binary from `nodejs.org/dist` with SHA-256 verification, and caches versions in `~/.node-runner/versions/`.
+            - **Error-Aware `npm install` Auto-Fix Loop:** Detects and resolves `ERESOLVE` peer conflicts, `EBADENGINE`, permission/cache corruption (`EACCES`, `EINTEGRITY`), transient network/registry/SSL errors, SSH git URLs, `node-gyp` issues, and `ENOSPC` disk pauses with human-in-the-loop prompts.
+            - **Zero Dependencies & Cross-Platform:** Uses only the Python 3.8+ standard library on Windows, macOS, and Linux (`x64`, `arm64`, `armv7l`) without touching your system Node installation.
+            - **AI Coding Assistant Ready:** Ships with a self-contained Claude skill (`skills/node-runner`) and repository adapters (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, Cursor, and GitHub Copilot).
+
+            ### Installation
+            ```bash
+            pipx install git+[https://github.com/akshmeh/NodeRunner.git@$](https://github.com/akshmeh/NodeRunner.git@$){{ github.ref_name }}
+            ```
+            Or install directly from the attached wheel:
+            ```bash
+            pipx install node_runner-0.1.0-py3-none-any.whl
+            ```
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/*.zip

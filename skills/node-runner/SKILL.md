@@ -31,7 +31,7 @@ If `scripts` in package.json is unknown, read `package.json` first and choose th
 Without `--run` or `--install-only` the tool shows an interactive menu, which is only suitable when the user is at the terminal.
 
 ## What it does
-1. Reads `engines.node` and resolves the range against https://nodejs.org/dist/index.json.
+1. Reads `engines.node`, falling back to a numeric `.nvmrc` or `.node-version`, and resolves it against https://nodejs.org/dist/index.json.
    - Narrow range (one major version, or an exact version): uses the latest match.
    - Wide, missing or unparseable range: suggests the latest LTS match (`--yes` accepts it). Tell the user which version was chosen.
 2. Downloads the build for the current OS and CPU, verifies the SHA-256 checksum, and extracts it to `~/.node-runner/versions/`. Existing downloads are reused.

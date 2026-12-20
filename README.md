@@ -201,9 +201,16 @@ To regenerate the demo animation: `pip install pillow && python docs/make_demo.p
 
 To add a new auto-fix, add a method to `Installer` and one entry to `Installer.targeted()` with the error pattern it matches. Add a test in `tests/test_node_runner.py`.
 
+## Project version files
+
+`package.json`'s `engines.node` takes precedence. If it is unset, Node Runner
+checks `.nvmrc`, then `.node-version`, for a numeric version such as `20`,
+`20.11.0`, or `v20.11.0`. It prints the file it used and resolves the version
+using the existing release catalog. Unsupported aliases such as `lts/*` are
+skipped. If neither file is usable, the existing confirmation prompt applies.
+
 ## Roadmap
 
-- [ ] `.nvmrc` / `.node-version` fallback when `engines.node` is missing
 - [ ] yarn and pnpm support
 - [ ] `node-runner list` and `node-runner prune` to manage downloaded versions
 - [ ] Publish to PyPI

@@ -84,6 +84,44 @@ def test_read_package_json(tmp_path):
     assert cli.read_package_json(tmp_path)["engines"]["node"] == "18"
 
 
+@pytest.mark.parametrize("engine,nvmrc,node_version,wanted,source,release", [
+    ("18", "20", "22", "18", "engines.node", "v18.19.0"),
+    (None, " v20.11.0\n", "18", "20.11.0", ".nvmrc", "v20.11.0"),
+    (None, None, "20\n", "20", ".node-version", "v20.11.0"),
+    (None, "lts/*\n", " v18\n", "18", ".node-version", "v18.19.0"),
+    (None, "lts/*", "node", None, "engines.node", "v22.1.0"),
+    (None, None, None, None, "engines.node", "v22.1.0"),
+])
+def test_project_node_spec(tmp_path, capsys, engine, nvmrc, node_version,
+                           wanted, source, release):
+    for name, value in ((".nvmrc", nvmrc), (".node-version", node_version)):
+        if value is not None:
+            (tmp_path / name).write_text(value, encoding="utf-8")
+    package = {"engines": {"node": engine}} if engine else {}
+
+    spec = cli.project_node_spec(tmp_path, package)
+
+    assert spec == wanted
+    assert source in capsys.readouterr().out
+    assert cli.resolve_version(spec, RELEASES)["version"] == release
+
+
+def test_main_uses_version_file_to_select_release(tmp_path, monkeypatch):
+    (tmp_path / "package.json").write_text("{}", encoding="utf-8")
+    (tmp_path / ".nvmrc").write_text("v20.11.0\n", encoding="utf-8")
+    monkeypatch.setattr(cli.sys, "argv", ["node-runner", str(tmp_path), "--yes", "--install-only"])
+    monkeypatch.setattr(cli, "http_get", lambda _url: json.dumps(RELEASES).encode())
+
+    def stop_before_install(release):
+        assert release["version"] == "v20.11.0"
+        raise SystemExit(0)
+
+    monkeypatch.setattr(cli, "ensure_node", stop_before_install)
+    with pytest.raises(SystemExit) as result:
+        cli.main()
+    assert result.value.code == 0
+
+
 @pytest.fixture
 def installer(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "NPM_CACHE_DIR", tmp_path / "cache")

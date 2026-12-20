@@ -249,6 +249,30 @@ def read_package_json(project: Path) -> dict:
         sys.exit(f"package.json is not valid JSON: {exc}")
 
 
+def project_node_spec(project: Path, package: dict):
+    """Use engines.node first, then a numeric version from a project file."""
+    spec = (package.get("engines") or {}).get("node")
+    say(f"engines.node: {spec or '(not set)'}")
+    if spec:
+        return spec
+
+    for name in (".nvmrc", ".node-version"):
+        path = project / name
+        if not path.is_file():
+            continue
+        try:
+            value = path.read_text(encoding="utf-8-sig").strip()
+        except (OSError, UnicodeError):
+            say(f"Could not read {name}; trying the next version source.")
+            continue
+        if re.fullmatch(r"v?[0-9]+(?:\.[0-9]+){0,2}", value):
+            spec = value[1:] if value.startswith("v") else value
+            say(f"Reading {name}: {spec}")
+            return spec
+        say(f"Ignoring {name}: use a numeric Node version.")
+    return None
+
+
 def resolve_version(spec, releases, forced=None):
     avail = []
     for r in releases:
@@ -707,8 +731,7 @@ def main() -> None:
 
     step("Reading package.json")
     pkg = read_package_json(project)
-    spec = (pkg.get("engines") or {}).get("node")
-    say(f"engines.node: {spec or '(not set)'}")
+    spec = project_node_spec(project, pkg)
 
     step("Finding a matching Node.js release")
     try:
